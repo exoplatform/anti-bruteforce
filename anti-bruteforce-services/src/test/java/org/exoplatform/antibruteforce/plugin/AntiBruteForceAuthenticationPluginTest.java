@@ -930,6 +930,41 @@ public class AntiBruteForceAuthenticationPluginTest {
     assertEquals(0, antiBruteForceAuthenticationPlugin.getUsersWithChecksInFlightCount());
   }
 
+  /**
+   * A check admitted for a login that ends with no result, a later security
+   * check refusing it, is released when the authenticator ends that check: the
+   * request waiting behind it is admitted at once instead of waiting for the
+   * time to live of the check, and nothing is counted.
+   */
+  @Test
+  public void aCheckWhoseLoginEndsWithNoResultIsReleasedAndCountsNothing() throws Exception {
+    staleProfile("4", START.minus(1, ChronoUnit.MINUTES));
+    antiBruteForceAuthenticationPlugin.doCheck(user);
+    ExecutorService executor = Executors.newSingleThreadExecutor();
+    try {
+      Future<?> behind = executor.submit(() -> {
+        antiBruteForceAuthenticationPlugin.doCheck(user);
+        return null;
+      });
+      long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+      while (antiBruteForceAuthenticationPlugin.getWaitingRequestsCount() < 1 && System.nanoTime() < until) {
+        Thread.sleep(10);
+      }
+      assertEquals(1, antiBruteForceAuthenticationPlugin.getWaitingRequestsCount());
+
+      antiBruteForceAuthenticationPlugin.onCheckAborted(USERNAME.toUpperCase(Locale.ROOT));
+
+      behind.get(2, TimeUnit.SECONDS);
+      assertEquals(0, antiBruteForceAuthenticationPlugin.getWaitingRequestsCount());
+      assertEquals(1, antiBruteForceAuthenticationPlugin.getUsersWithChecksInFlightCount());
+    } finally {
+      executor.shutdownNow();
+    }
+    verify(userProfileHandler, never()).saveUserProfile(any(UserProfile.class), eq(true));
+    verify(listenerService, never()).broadcast(eq("login.failed"), isNull(), any());
+    verify(antiBruteForceAuthenticationPlugin, never()).sendAccountLockedEmail(user);
+  }
+
   private boolean login(String password, AtomicInteger passwordChecks) throws Exception {
     return login(password, passwordChecks, new CountDownLatch(0), 0);
   }

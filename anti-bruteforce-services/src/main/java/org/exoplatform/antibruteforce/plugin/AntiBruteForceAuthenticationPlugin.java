@@ -88,10 +88,12 @@ import java.util.concurrent.locks.ReentrantLock;
  * time 5 seconds away. A refused request has its password not checked, counts
  * no failure and sends no email. A check is released by the report of the
  * login that admitted it: a success whatever the user it is for, a failure only
- * when it is for the user of the check. A check whose result is never reported
- * is released when {@code CHECK_IN_FLIGHT_TTL_SECONDS} are over, then dropped:
- * the next {@code doCheck} of its thread only forgets it, so that no later
- * report of that thread releases it.
+ * when it is for the user of the check. A login that ends with no result
+ * reported to this plugin releases its check by
+ * {@link #onCheckAborted(String)}, which counts nothing. A check whose result
+ * is never reported is released when {@code CHECK_IN_FLIGHT_TTL_SECONDS} are
+ * over, then dropped: the next {@code doCheck} of its thread only forgets it,
+ * so that no later report of that thread releases it.
  */
 public class AntiBruteForceAuthenticationPlugin extends SecurityCheckAuthenticationPlugin {
 
@@ -366,6 +368,21 @@ public class AntiBruteForceAuthenticationPlugin extends SecurityCheckAuthenticat
       // success. Nothing of the user of the check changes
       releaseCheckInFlight(check);
     }
+  }
+
+  /**
+   * Called by the authenticator, on the thread of {@link #doCheck(User)}, when
+   * the login ends with no result reported to this plugin after that check
+   * passed. The check this thread admitted is released, whatever the user: the
+   * attempt it took is freed and the requests waiting for a report are decided
+   * again.
+   * Nothing is known of the password, so nothing is counted: no failure, no
+   * reset, no email, no event.
+   *
+   * @param userName the user name given to the login
+   */
+  public void onCheckAborted(String userName) {
+    releaseCheckInFlight(takeCheckOfThisThread());
   }
 
   void sendAccountLockedEmail(User user) throws Exception {
