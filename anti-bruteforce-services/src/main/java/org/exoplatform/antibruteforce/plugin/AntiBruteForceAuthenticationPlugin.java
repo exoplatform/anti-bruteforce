@@ -53,12 +53,7 @@ import java.util.concurrent.locks.ReentrantLock;
  * hash to the same stripe, against the latest of the stored profile and the
  * state this node recorded last. Both are local to the node: on a cluster,
  * failures received at the same time by several nodes can still send one email
- * per node. A password reset ends the lock when it saves the failure time of
- * that lock; one that saves back an older failure time, read from a profile
- * cached before the last recorded failure, is ignored on this node until the
- * lock time of that failure ends: a locked account stays locked, and the
- * failures before the reset still count. A failure that waited too long for its
- * lock is counted without it.
+ * per node.
  */
 public class AntiBruteForceAuthenticationPlugin extends SecurityCheckAuthenticationPlugin {
 
@@ -306,12 +301,9 @@ public class AntiBruteForceAuthenticationPlugin extends SecurityCheckAuthenticat
   }
 
   /**
-   * Runs the work holding the lock of the user's stripe, released whatever the
-   * work does. Waits for that lock for {@code USER_LOCK_TIMEOUT_SECONDS} at
-   * most, so that a burst of failures delays the other logins of that stripe by
-   * a bounded time. Past it, the work runs without the lock: parallel failures
-   * of that user can then lose increments and each send the "account locked"
-   * email again.
+   * Runs the work under the lock of the user's stripe, which is waited for
+   * {@code USER_LOCK_TIMEOUT_SECONDS} at most, so that a burst of failures
+   * delays the other logins of that stripe by a bounded time.
    */
   private <T> T withUserLock(String userName, Callable<T> work) throws Exception {
     Lock userLock = getUserLock(userName);

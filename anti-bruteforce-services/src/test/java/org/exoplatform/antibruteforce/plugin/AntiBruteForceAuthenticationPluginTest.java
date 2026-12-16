@@ -310,10 +310,8 @@ public class AntiBruteForceAuthenticationPluginTest {
   }
 
   /**
-   * A profile with no attempt and a failure time older than the lock recorded
-   * by this node is read from a cache filled before the failures, or saved back
-   * from such a read: the lock holds until it ends, then the count starts
-   * again from the reset.
+   * The lock recorded by this node keeps the account locked until it ends,
+   * then the count starts again from the reset.
    */
   @Test
   public void aProfileWithNoAttemptReadBeforeTheLockKeepsTheAccountLocked() throws Exception {
