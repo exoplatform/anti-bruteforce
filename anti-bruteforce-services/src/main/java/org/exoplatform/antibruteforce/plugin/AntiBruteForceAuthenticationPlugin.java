@@ -603,8 +603,9 @@ public class AntiBruteForceAuthenticationPlugin extends SecurityCheckAuthenticat
   /**
    * Runs the work under the lock of the user's stripe, which is waited for
    * {@code lockTimeout} at most, so that a burst of failures delays the other
-   * logins of that stripe by a bounded time. The lock is never held while a
-   * password is checked.
+   * logins of that stripe by a bounded time; past it, or when interrupted, the
+   * work runs without it and a warning is logged. The lock is never held while
+   * a password is checked.
    */
   private <T> T withUserLock(String userName, Callable<T> work) throws Exception {
     Lock userLock = getUserLock(userName);
