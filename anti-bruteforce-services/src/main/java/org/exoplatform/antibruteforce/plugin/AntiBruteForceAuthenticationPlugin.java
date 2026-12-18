@@ -440,7 +440,7 @@ public class AntiBruteForceAuthenticationPlugin extends SecurityCheckAuthenticat
     boolean locked;
     try {
       locked = userLock.tryLock(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
-    } catch (InterruptedException _) {
+    } catch (InterruptedException ignored) {
       Thread.currentThread().interrupt();
       locked = false;
     }
@@ -506,12 +506,12 @@ public class AntiBruteForceAuthenticationPlugin extends SecurityCheckAuthenticat
     try {
       admission.reportToWaitFor().get(Math.max(0, Math.min(untilDeadline, untilExpiry)), TimeUnit.NANOSECONDS);
       return true;
-    } catch (TimeoutException _) {
+    } catch (TimeoutException ignored) {
       return untilExpiry < untilDeadline && untilDeadline > 0;
-    } catch (InterruptedException _) {
+    } catch (InterruptedException ignored) {
       Thread.currentThread().interrupt();
       return false;
-    } catch (ExecutionException _) {
+    } catch (ExecutionException ignored) {
       return false;
     }
   }
