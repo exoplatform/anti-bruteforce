@@ -315,7 +315,7 @@ public class AntiBruteForceAuthenticationPlugin extends SecurityCheckAuthenticat
                  userName,
                  USER_LOCK_TIMEOUT_SECONDS);
       }
-    } catch (InterruptedException _) {
+    } catch (InterruptedException ignored) {
       Thread.currentThread().interrupt();
       LOG.warn("Login attempts of user {} counted without lock: interrupted while waiting for the lock", userName);
       locked = false;
@@ -344,7 +344,7 @@ public class AntiBruteForceAuthenticationPlugin extends SecurityCheckAuthenticat
       return new FailedLoginState(attempts == null ? 0 : Integer.parseInt(attempts),
                                   latestFailureTime == null ? Instant.EPOCH
                                                             : Instant.ofEpochMilli(Long.parseLong(latestFailureTime)));
-    } catch (NumberFormatException _) {
+    } catch (NumberFormatException ignored) {
       // Read as no failure, so that the next login writes valid values again
       LOG.warn("Unreadable login attempts of user {}: {}={}, {}={}",
                profile.getUserName(),
