@@ -136,7 +136,9 @@ public class AntiBruteForceAuthenticationPlugin extends SecurityCheckAuthenticat
 
   private static final long       EXPIRED_STATES_SWEEP_SECONDS = 60;
 
-  private static final long       CHECK_IN_FLIGHT_TTL_SECONDS = 30;
+  // Longer than the longest password check: up to 90 seconds when many people
+  // sign in at once
+  private static final long       CHECK_IN_FLIGHT_TTL_SECONDS = 120;
 
   private static final long       CHECK_WAIT_TIMEOUT_SECONDS  = 5;
 
