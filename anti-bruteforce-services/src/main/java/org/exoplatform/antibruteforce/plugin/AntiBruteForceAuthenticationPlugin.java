@@ -136,8 +136,8 @@ public class AntiBruteForceAuthenticationPlugin extends SecurityCheckAuthenticat
 
   private static final long       EXPIRED_STATES_SWEEP_SECONDS = 60;
 
-  // Longer than the longest password check: up to 90 seconds when many people
-  // sign in at once
+  // A check waits at most twice 45 seconds for its turn to hash
+  // (HASH_WAIT_TIMEOUT of portal's Argon2IdPasswordEncoder); the rest is a margin
   private static final long       CHECK_IN_FLIGHT_TTL_SECONDS = 120;
 
   private static final long       CHECK_WAIT_TIMEOUT_SECONDS  = 5;
