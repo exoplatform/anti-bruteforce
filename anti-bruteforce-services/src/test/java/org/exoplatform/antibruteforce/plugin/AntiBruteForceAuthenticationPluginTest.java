@@ -702,12 +702,12 @@ public class AntiBruteForceAuthenticationPluginTest {
   }
 
   /**
-   * A password check can last up to 90 seconds when many people sign in at once:
-   * with the plugin's own durations, a check in progress whose result is never
-   * reported is kept for 120 seconds.
+   * A check waits at most twice 45 seconds for its turn to hash: with the
+   * plugin's own durations, a check in progress whose result is never reported
+   * is kept for 120 seconds.
    */
   @Test
-  public void aCheckInProgressIsKeptLongerThanTheLongestPasswordCheck() throws Exception {
+  public void aCheckInProgressIsKeptLongerThanItsWaitsToHash() throws Exception {
     AntiBruteForceAuthenticationPlugin plugin = new AntiBruteForceAuthenticationPlugin(null,
                                                                                        organizationService,
                                                                                        listenerService,
