@@ -702,6 +702,27 @@ public class AntiBruteForceAuthenticationPluginTest {
   }
 
   /**
+   * A check waits at most twice 45 seconds for its turn to hash: with the
+   * plugin's own durations, a check in progress whose result is never reported
+   * is kept for 120 seconds.
+   */
+  @Test
+  public void aCheckInProgressIsKeptLongerThanItsWaitsToHash() throws Exception {
+    AntiBruteForceAuthenticationPlugin plugin = new AntiBruteForceAuthenticationPlugin(null,
+                                                                                       organizationService,
+                                                                                       listenerService,
+                                                                                       clock);
+    staleProfile("4", START.minus(1, ChronoUnit.MINUTES));
+
+    inANewThread(() -> plugin.doCheck(user));
+    clock.advance(100);
+    assertThrows(AccountTemporaryLockedException.class, () -> plugin.doCheck(user));
+
+    clock.advance(21);
+    plugin.doCheck(user);
+  }
+
+  /**
    * A check in flight whose result is never reported is dropped once its time to
    * live is over, when no later request of its thread releases it.
    */
